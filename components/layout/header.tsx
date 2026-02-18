@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, Search, Bell, CalendarDays } from "lucide-react";
+import { Search, Bell, CalendarDays } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useApp } from "@/lib/context";
 import { cn } from "@/lib/utils";
@@ -26,31 +26,24 @@ export function Header({ onMenuToggle }: HeaderProps) {
     }).format(today);
 
     return (
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-white/[0.08] bg-[#2B2C2E] text-white backdrop-blur-xl px-4 md:px-6">
-            {/* Left: Hamburger + Search */}
+        <header className="sticky top-0 z-30 flex h-14 lg:h-16 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#2B2C2E] text-white backdrop-blur-xl px-3 md:px-6">
+            {/* Left: Search */}
             <div className="flex items-center gap-3 flex-1">
-                <button
-                    onClick={onMenuToggle}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-accent transition-colors lg:hidden"
-                >
-                    <Menu className="h-5 w-5 text-muted-foreground" />
-                </button>
-
                 <div className="relative max-w-md flex-1">
                     <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
-                        placeholder="Search programs, events, people..."
-                        className="pl-9 h-10 rounded-xl bg-[#3A3B3D] border-0 text-white placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-royal/30 transition-shadow"
+                        placeholder="Search..."
+                        className="pl-9 h-9 lg:h-10 rounded-xl bg-[#3A3B3D] border-0 text-white placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-royal/30 transition-shadow text-sm"
                     />
                 </div>
             </div>
 
             {/* Right: Date toggle + Notifications */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 lg:gap-3">
                 {/* Hijri / Gregorian toggle */}
                 <button
                     onClick={() => setHijri(!hijri)}
-                    className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium text-muted-foreground hover:bg-accent transition-colors"
+                    className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium text-muted-foreground hover:bg-accent transition-colors"
                 >
                     <CalendarDays className="h-3.5 w-3.5" />
                     <span className={cn(hijri && "font-arabic")}>
@@ -59,9 +52,9 @@ export function Header({ onMenuToggle }: HeaderProps) {
                 </button>
 
                 {/* Notifications */}
-                <button className="relative flex h-10 w-10 items-center justify-center rounded-xl hover:bg-accent transition-colors">
+                <button className="relative flex h-9 w-9 lg:h-10 lg:w-10 items-center justify-center rounded-xl hover:bg-accent transition-colors">
                     <Bell className="h-5 w-5 text-muted-foreground" />
-                    <span className="absolute top-2 right-2.5 flex h-2 w-2">
+                    <span className="absolute top-1.5 right-2 lg:top-2 lg:right-2.5 flex h-2 w-2">
                         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2563EB] opacity-75" />
                         <span className="relative inline-flex h-2 w-2 rounded-full bg-[#2563EB]" />
                     </span>

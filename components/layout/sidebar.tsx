@@ -7,6 +7,7 @@ import {
     Briefcase,
     CalendarDays,
     Users,
+    Settings,
     ChevronLeft,
     Zap,
 } from "lucide-react";
@@ -16,7 +17,8 @@ const navItems = [
     { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
     { label: "Programs", href: "/dashboard/programs", icon: Briefcase },
     { label: "Events", href: "/dashboard/events", icon: CalendarDays },
-    { label: "People", href: "/dashboard/people", icon: Users },
+    { label: "Profiles", href: "/dashboard/people", icon: Users },
+    { label: "Settings", href: "/dashboard/settings", icon: Settings },
 ];
 
 interface SidebarProps {
@@ -29,21 +31,67 @@ export function Sidebar({ open, onToggle }: SidebarProps) {
 
     return (
         <>
-            {/* Mobile overlay */}
-            {open && (
-                <div
-                    className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
-                    onClick={onToggle}
-                />
-            )}
+            {/* ═══════════════════════════════════
+                Mobile Bottom Tab Bar
+               ═══════════════════════════════════ */}
+            <nav className="fixed bottom-0 left-0 right-0 z-50 lg:hidden">
+                {/* Top edge glow */}
+                <div className="absolute -top-4 left-0 right-0 h-4 bg-gradient-to-t from-[#2B2C2E]/80 to-transparent pointer-events-none" />
 
+                <div className="flex items-center bg-[#2B2C2E] border-t border-white/[0.08] backdrop-blur-xl overflow-x-auto scrollbar-hide mobile-safe-bottom">
+                    {navItems.map((item) => {
+                        const isActive =
+                            item.href === "/dashboard"
+                                ? pathname === "/dashboard" || pathname === "/"
+                                : pathname.startsWith(item.href);
+
+                        return (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                className={cn(
+                                    "flex flex-col items-center justify-center gap-1 py-2.5 px-4 min-w-[72px] flex-1 transition-all",
+                                    isActive
+                                        ? "text-white"
+                                        : "text-slate-500"
+                                )}
+                            >
+                                {/* Active top indicator */}
+                                <div
+                                    className={cn(
+                                        "absolute top-0 h-[2px] w-10 rounded-b-full transition-all",
+                                        isActive
+                                            ? "bg-[#2563EB]"
+                                            : "bg-transparent"
+                                    )}
+                                />
+                                <item.icon
+                                    className={cn(
+                                        "h-5 w-5 transition-colors",
+                                        isActive ? "text-[#3B82F6]" : "text-slate-500"
+                                    )}
+                                />
+                                <span
+                                    className={cn(
+                                        "text-[10px] font-medium leading-none transition-colors",
+                                        isActive ? "text-white" : "text-slate-500"
+                                    )}
+                                >
+                                    {item.label}
+                                </span>
+                            </Link>
+                        );
+                    })}
+                </div>
+            </nav>
+
+            {/* ═══════════════════════════════════
+                Desktop Sidebar (unchanged)
+               ═══════════════════════════════════ */}
             <aside
                 className={cn(
-                    "fixed top-0 left-0 z-50 flex h-full flex-col bg-[#2B2C2E] transition-all duration-300 ease-in-out",
-                    "lg:relative lg:translate-x-0",
-                    open
-                        ? "w-64 translate-x-0"
-                        : "w-64 -translate-x-full lg:w-[78px] lg:translate-x-0"
+                    "hidden lg:flex h-full flex-col bg-[#2B2C2E] transition-all duration-300 ease-in-out relative",
+                    open ? "w-64" : "w-[78px]"
                 )}
             >
                 {/* Logo area */}
@@ -55,7 +103,7 @@ export function Sidebar({ open, onToggle }: SidebarProps) {
                         <span
                             className={cn(
                                 "text-[15px] font-bold tracking-tight whitespace-nowrap text-white transition-opacity duration-200",
-                                !open && "lg:opacity-0 lg:w-0"
+                                !open && "opacity-0 w-0"
                             )}
                         >
                             Pro <span className="text-[#3B82F6]">Manager</span>
@@ -63,7 +111,7 @@ export function Sidebar({ open, onToggle }: SidebarProps) {
                     </Link>
                     <button
                         onClick={onToggle}
-                        className="hidden lg:flex h-7 w-7 items-center justify-center rounded-lg hover:bg-white/[0.08] transition-colors"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg hover:bg-white/[0.08] transition-colors"
                     >
                         <ChevronLeft
                             className={cn(
@@ -86,9 +134,6 @@ export function Sidebar({ open, onToggle }: SidebarProps) {
                             <Link
                                 key={item.href}
                                 href={item.href}
-                                onClick={() => {
-                                    if (window.innerWidth < 1024) onToggle();
-                                }}
                                 className={cn(
                                     "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200",
                                     isActive
@@ -111,7 +156,7 @@ export function Sidebar({ open, onToggle }: SidebarProps) {
                                 <span
                                     className={cn(
                                         "whitespace-nowrap transition-opacity duration-200",
-                                        !open && "lg:opacity-0 lg:w-0 lg:overflow-hidden"
+                                        !open && "opacity-0 w-0 overflow-hidden"
                                     )}
                                 >
                                     {item.label}
@@ -126,7 +171,7 @@ export function Sidebar({ open, onToggle }: SidebarProps) {
                     <div
                         className={cn(
                             "flex items-center gap-3 rounded-xl px-3 py-2 transition-opacity",
-                            !open && "lg:justify-center"
+                            !open && "justify-center"
                         )}
                     >
                         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#D4AF37] to-[#F5D77E] text-xs font-bold text-[#422006]">
@@ -135,7 +180,7 @@ export function Sidebar({ open, onToggle }: SidebarProps) {
                         <div
                             className={cn(
                                 "overflow-hidden transition-opacity duration-200",
-                                !open && "lg:opacity-0 lg:w-0"
+                                !open && "opacity-0 w-0"
                             )}
                         >
                             <p className="text-sm font-medium truncate text-white">

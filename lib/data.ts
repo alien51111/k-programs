@@ -13,26 +13,99 @@ export interface Sponsor {
   logoUrl?: string;
 }
 
+// ── Timeline & Lifecycle ────────────────────────
+export interface TimelineStep {
+  id: string;
+  label: string;
+  order: number;
+  description?: string;
+}
+
+export type ApplicantStatus = "applied" | "waitlisted" | "approved" | "rejected";
+
+export interface Applicant {
+  id: string;
+  personId: string;
+  programId: string;
+  status: ApplicantStatus;
+  appliedAt: string;
+  currentStepId: string;
+  notes?: string;
+  tempPassword?: string;
+}
+
+// ── Temp Password Generator ─────────────────────
+export function generateTempPassword(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+  let pwd = "";
+  for (let i = 0; i < 8; i++) pwd += chars[Math.floor(Math.random() * chars.length)];
+  return pwd;
+}
+
+// ── Collaborators (Per-Program RBAC) ────────────
+export interface Collaborator {
+  id: string;
+  accountId: string;
+  role: "admin" | "moderator";
+  grantedAt: string;
+}
+
+export interface StageToggles {
+  registration: boolean;
+  filtration: boolean;
+  sessions: boolean;
+  assignment: boolean;
+}
+
+// ── Public View Config ──────────────────────────
+export interface PublicViewConfig {
+  enabled: boolean;
+  heroTitle?: string;
+  heroDescription?: string;
+  showSponsors: boolean;
+  showTimeline: boolean;
+  showRegistration: boolean;
+}
+
+// ── RBAC ────────────────────────────────────────
+export type Role = "superadmin" | "admin" | "moderator" | "participant";
+
+export interface Account {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  permissions: string[];
+  avatarUrl?: string;
+}
+
+// ── Core Entities ───────────────────────────────
 export interface Program {
   id: string;
   name: string;
   description: string;
-  startDate: string;        // ISO
-  endDate: string;          // ISO
-  progress: number;         // 0–100
+  startDate: string;
+  endDate: string;
+  progress: number;
   status: "draft" | "upcoming" | "live" | "completed";
   sponsors: Sponsor[];
   attendeeCount: number;
+  capacity: number;
   registrationLink: string;
   customFields: CustomField[];
+  timelineSteps: TimelineStep[];
+  publicView: PublicViewConfig;
+  leadTrainer?: string;
+  enabledStages: StageToggles;
+  collaborators: Collaborator[];
 }
 
 export interface Event {
   id: string;
-  programId: string;        // FK → Program
+  programId: string;
   name: string;
   description: string;
-  date: string;             // ISO
+  date: string;
   status: "draft" | "upcoming" | "live" | "completed";
   sponsors: Sponsor[];
   attendeeCount: number;
@@ -50,6 +123,32 @@ export interface Person {
   attendedPrograms: string[];
   attendedEvents: string[];
 }
+
+// ── Default Public View ─────────────────────────
+const defaultPublicView: PublicViewConfig = {
+  enabled: false,
+  showSponsors: true,
+  showTimeline: true,
+  showRegistration: true,
+};
+
+// ── Default Timeline Templates ──────────────────
+const standardTimeline: TimelineStep[] = [
+  { id: "step-reg", label: "Registration", order: 1, description: "Open application period" },
+  { id: "step-filt", label: "Filtration", order: 2, description: "Review and score applications" },
+  { id: "step-wait", label: "Waitlist", order: 3, description: "Notify waitlisted candidates" },
+  { id: "step-sess", label: "Sessions", order: 4, description: "Program sessions begin" },
+  { id: "step-assign", label: "Assignment", order: 5, description: "Final assignment & certificates" },
+];
+
+const bootcampTimeline: TimelineStep[] = [
+  { id: "step-b-reg", label: "Registration", order: 1 },
+  { id: "step-b-screen", label: "Screening", order: 2 },
+  { id: "step-b-cohort", label: "Cohort Formation", order: 3 },
+  { id: "step-b-train", label: "Training", order: 4 },
+  { id: "step-b-demo", label: "Demo Day", order: 5 },
+  { id: "step-b-grad", label: "Graduation", order: 6 },
+];
 
 // ──────────────────────────────────────────────
 // Seed Data — Programs
@@ -70,8 +169,17 @@ export const initialPrograms: Program[] = [
       { name: "IQ Group" },
     ],
     attendeeCount: 245,
+    capacity: 300,
     registrationLink: "https://example.com/register/tech-leaders",
     customFields: [{ id: "cf-1", label: "Venue", value: "Baghdad International Fair" }],
+    timelineSteps: standardTimeline,
+    publicView: { ...defaultPublicView, enabled: true, heroTitle: "Iraq Tech Leaders Summit 2026", heroDescription: "Join Iraq's top technology leaders for a transformative experience." },
+    leadTrainer: "Dr. Ahmed Al-Bayati",
+    enabledStages: { registration: true, filtration: true, sessions: true, assignment: true },
+    collaborators: [
+      { id: "collab-1", accountId: "acc-2", role: "admin", grantedAt: "2025-12-01T10:00:00.000Z" },
+      { id: "collab-2", accountId: "acc-3", role: "moderator", grantedAt: "2025-12-15T10:00:00.000Z" },
+    ],
   },
   {
     id: "prog-2",
@@ -83,8 +191,16 @@ export const initialPrograms: Program[] = [
     status: "completed",
     sponsors: [{ name: "UNDP Iraq" }, { name: "Al-Rafidain Bank" }],
     attendeeCount: 120,
+    capacity: 150,
     registrationLink: "https://example.com/register/bootcamp",
     customFields: [{ id: "cf-2", label: "Cohort", value: "Cohort 4" }],
+    timelineSteps: bootcampTimeline,
+    publicView: defaultPublicView,
+    leadTrainer: "Noor Ibrahim",
+    enabledStages: { registration: true, filtration: true, sessions: true, assignment: true },
+    collaborators: [
+      { id: "collab-3", accountId: "acc-2", role: "admin", grantedAt: "2025-10-01T10:00:00.000Z" },
+    ],
   },
   {
     id: "prog-3",
@@ -96,8 +212,22 @@ export const initialPrograms: Program[] = [
     status: "upcoming",
     sponsors: [{ name: "UNESCO" }, { name: "Iraqi Ministry of Education" }],
     attendeeCount: 89,
+    capacity: 200,
     registrationLink: "https://example.com/register/women-stem",
     customFields: [],
+    timelineSteps: [
+      { id: "step-w-apply", label: "Application", order: 1 },
+      { id: "step-w-interview", label: "Interview", order: 2 },
+      { id: "step-w-mentorship", label: "Mentorship Matching", order: 3 },
+      { id: "step-w-program", label: "Program Phase", order: 4 },
+      { id: "step-w-showcase", label: "Showcase", order: 5 },
+    ],
+    publicView: { ...defaultPublicView, enabled: true, heroTitle: "Women in STEM 2026" },
+    leadTrainer: "Dr. Layla Mustafa",
+    enabledStages: { registration: true, filtration: true, sessions: true, assignment: false },
+    collaborators: [
+      { id: "collab-4", accountId: "acc-4", role: "moderator", grantedAt: "2026-03-01T10:00:00.000Z" },
+    ],
   },
   {
     id: "prog-4",
@@ -109,8 +239,14 @@ export const initialPrograms: Program[] = [
     status: "live",
     sponsors: [{ name: "World Bank" }, { name: "Iraqi Tech Alliance" }],
     attendeeCount: 67,
+    capacity: 100,
     registrationLink: "https://example.com/register/digi-gov",
     customFields: [{ id: "cf-3", label: "Ministry", value: "Ministry of Communications" }],
+    timelineSteps: standardTimeline.map((s) => ({ ...s, id: `dg-${s.id}` })),
+    publicView: defaultPublicView,
+    leadTrainer: "Yousif Al-Ani",
+    enabledStages: { registration: true, filtration: false, sessions: true, assignment: true },
+    collaborators: [],
   },
   {
     id: "prog-5",
@@ -122,8 +258,19 @@ export const initialPrograms: Program[] = [
     status: "draft",
     sponsors: [{ name: "British Council Iraq" }, { name: "Orange Corners" }],
     attendeeCount: 0,
+    capacity: 40,
     registrationLink: "https://example.com/register/creative",
     customFields: [],
+    timelineSteps: [
+      { id: "step-c-apply", label: "Open Call", order: 1 },
+      { id: "step-c-select", label: "Selection", order: 2 },
+      { id: "step-c-incubate", label: "Incubation", order: 3 },
+      { id: "step-c-pitch", label: "Pitch Day", order: 4 },
+    ],
+    publicView: defaultPublicView,
+    leadTrainer: "Sara Chalabi",
+    enabledStages: { registration: true, filtration: true, sessions: true, assignment: false },
+    collaborators: [],
   },
   {
     id: "prog-6",
@@ -135,13 +282,21 @@ export const initialPrograms: Program[] = [
     status: "completed",
     sponsors: [{ name: "FAO" }, { name: "Al-Zawraa Group" }],
     attendeeCount: 198,
+    capacity: 250,
     registrationLink: "https://example.com/register/agri",
     customFields: [{ id: "cf-4", label: "Region", value: "Southern Iraq" }],
+    timelineSteps: standardTimeline.map((s) => ({ ...s, id: `ag-${s.id}` })),
+    publicView: defaultPublicView,
+    leadTrainer: "Hassan Majid",
+    enabledStages: { registration: true, filtration: true, sessions: true, assignment: true },
+    collaborators: [
+      { id: "collab-5", accountId: "acc-3", role: "moderator", grantedAt: "2025-07-15T10:00:00.000Z" },
+    ],
   },
 ];
 
 // ──────────────────────────────────────────────
-// Seed Data — Events (each linked to a Program)
+// Seed Data — Events
 // ──────────────────────────────────────────────
 
 export const initialEvents: Event[] = [
@@ -347,5 +502,57 @@ export const initialPeople: Person[] = [
     company: "Al-Zawraa Group",
     attendedPrograms: ["prog-6"],
     attendedEvents: ["evt-6"],
+  },
+];
+
+// ──────────────────────────────────────────────
+// Seed Data — Applicants
+// ──────────────────────────────────────────────
+
+export const initialApplicants: Applicant[] = [
+  { id: "app-1", personId: "ppl-1", programId: "prog-1", status: "approved", appliedAt: "2025-12-20T10:00:00.000Z", currentStepId: "step-sess", tempPassword: "Xk7mRp3Q" },
+  { id: "app-2", personId: "ppl-2", programId: "prog-1", status: "approved", appliedAt: "2025-12-22T15:00:00.000Z", currentStepId: "step-sess", tempPassword: "Hn4bTw8J" },
+  { id: "app-3", personId: "ppl-4", programId: "prog-1", status: "waitlisted", appliedAt: "2026-01-05T09:00:00.000Z", currentStepId: "step-wait", notes: "Strong profile, awaiting slot" },
+  { id: "app-4", personId: "ppl-5", programId: "prog-3", status: "applied", appliedAt: "2026-03-10T12:00:00.000Z", currentStepId: "step-w-apply" },
+  { id: "app-5", personId: "ppl-7", programId: "prog-3", status: "approved", appliedAt: "2026-03-08T10:00:00.000Z", currentStepId: "step-w-mentorship", tempPassword: "Fy6nWd2K" },
+  { id: "app-6", personId: "ppl-3", programId: "prog-2", status: "approved", appliedAt: "2025-10-15T08:00:00.000Z", currentStepId: "step-b-grad", tempPassword: "Qr9pLs5V" },
+  { id: "app-7", personId: "ppl-8", programId: "prog-4", status: "approved", appliedAt: "2026-01-20T11:00:00.000Z", currentStepId: "dg-step-sess", tempPassword: "Bm3cYt7N" },
+  { id: "app-8", personId: "ppl-9", programId: "prog-5", status: "applied", appliedAt: "2026-04-01T14:00:00.000Z", currentStepId: "step-c-apply" },
+  { id: "app-9", personId: "ppl-10", programId: "prog-6", status: "approved", appliedAt: "2025-07-15T09:00:00.000Z", currentStepId: "ag-step-assign", tempPassword: "Gw5hRx4M" },
+  { id: "app-10", personId: "ppl-6", programId: "prog-1", status: "rejected", appliedAt: "2026-01-08T16:00:00.000Z", currentStepId: "step-filt", notes: "Did not meet minimum criteria" },
+];
+
+// ──────────────────────────────────────────────
+// Seed Data — Accounts (RBAC)
+// ──────────────────────────────────────────────
+
+export const initialAccounts: Account[] = [
+  {
+    id: "acc-1",
+    name: "KAPITA Admin",
+    email: "admin@kapita.iq",
+    role: "superadmin",
+    permissions: ["programs:*", "events:*", "people:*", "accounts:*", "public:*"],
+  },
+  {
+    id: "acc-2",
+    name: "Noor Ibrahim",
+    email: "noor.ibrahim@example.com",
+    role: "admin",
+    permissions: ["programs:read", "programs:write", "events:read", "events:write", "people:read"],
+  },
+  {
+    id: "acc-3",
+    name: "Ahmed Al-Bayati",
+    email: "ahmed.bayati@example.com",
+    role: "moderator",
+    permissions: ["programs:read", "events:read", "people:read"],
+  },
+  {
+    id: "acc-4",
+    name: "Zainab Hassan",
+    email: "zainab.hassan@example.com",
+    role: "participant",
+    permissions: ["programs:read", "events:read"],
   },
 ];

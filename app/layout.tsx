@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
-import { Inter, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
+import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { AppProvider } from "@/lib/context";
 
-const inter = Inter({
+const geist = Geist({
   variable: "--font-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-mono",
   subsets: ["latin"],
 });
 
@@ -16,9 +22,9 @@ const ibmPlexArabic = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: "Pro Manager — Programs & Events Management",
+  title: "KAPITA — Programs & Events Management",
   description:
-    "A professional dashboard for managing programs, events, and people in the Iraqi professional market.",
+    "Enterprise dashboard for managing programs, events, participants, and RBAC in the Iraqi professional market.",
 };
 
 export default function RootLayout({
@@ -29,7 +35,7 @@ export default function RootLayout({
   return (
     <html lang="en" dir="ltr">
       <body
-        className={`${inter.variable} ${ibmPlexArabic.variable} font-sans antialiased`}
+        className={`${geist.variable} ${geistMono.variable} ${ibmPlexArabic.variable} font-sans antialiased`}
       >
         <AppProvider>
           <DashboardShell>{children}</DashboardShell>

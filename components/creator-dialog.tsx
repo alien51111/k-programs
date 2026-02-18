@@ -98,10 +98,30 @@ export function CreatorDialog({
             status: "draft",
             sponsors: [],
             attendeeCount: 0,
+            capacity: 0,
             registrationLink: data.registrationLink,
             customFields: data.customFields
                 .filter((f) => f.label && f.value)
                 .map((f, i) => ({ id: `cf-${Date.now()}-${i}`, ...f })),
+            timelineSteps: [
+                { id: `step-${Date.now()}-1`, label: "Registration", order: 1 },
+                { id: `step-${Date.now()}-2`, label: "Filtration", order: 2 },
+                { id: `step-${Date.now()}-3`, label: "Sessions", order: 3 },
+                { id: `step-${Date.now()}-4`, label: "Assignment", order: 4 },
+            ],
+            publicView: {
+                enabled: false,
+                showSponsors: true,
+                showTimeline: true,
+                showRegistration: true,
+            },
+            enabledStages: {
+                registration: true,
+                filtration: true,
+                sessions: true,
+                assignment: true,
+            },
+            collaborators: [],
         };
         onCreateProgram?.(newProgram);
         programForm.reset();

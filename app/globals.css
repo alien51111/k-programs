@@ -9,7 +9,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-arabic: var(--font-arabic);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: var(--font-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -151,6 +151,52 @@
   color: #475569;
 }
 
+/* ── Applicant status badges ─────────────────── */
+.badge-applied {
+  background-color: #E0E7FF;
+  color: #4338CA;
+}
+
+.badge-waitlisted {
+  background-color: #FEF3C7;
+  color: #B45309;
+}
+
+.badge-approved {
+  background-color: #D1FAE5;
+  color: #059669;
+}
+
+.badge-rejected {
+  background-color: #FEE2E2;
+  color: #DC2626;
+}
+
+/* ── Role badges ─────────────────────────────── */
+.badge-superadmin {
+  background: linear-gradient(135deg, #D4AF37 0%, #F5D77E 50%, #D4AF37 100%);
+  color: #422006;
+  font-weight: 600;
+}
+
+.badge-admin {
+  background-color: #DBEAFE;
+  color: #1D4ED8;
+  font-weight: 600;
+}
+
+.badge-moderator {
+  background-color: #D1FAE5;
+  color: #059669;
+  font-weight: 600;
+}
+
+.badge-participant {
+  background-color: #F1F5F9;
+  color: #64748B;
+  font-weight: 500;
+}
+
 /* ── Progress bar ────────────────────────────── */
 .progress-bar {
   height: 6px;
@@ -164,6 +210,33 @@
   border-radius: 999px;
   background: linear-gradient(90deg, #2563EB, #3B82F6);
   transition: width 0.6s ease;
+}
+
+/* ── Timeline connector ──────────────────────── */
+.timeline-connector {
+  width: 2px;
+  background: linear-gradient(180deg, #2563EB 0%, #3B82F6 100%);
+  min-height: 24px;
+}
+
+.timeline-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #2563EB;
+  background: white;
+  position: relative;
+  z-index: 1;
+}
+
+.timeline-dot-active {
+  background: #2563EB;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+}
+
+.timeline-dot-completed {
+  background: #059669;
+  border-color: #059669;
 }
 
 /* ── Skeleton animation ──────────────────────── */
@@ -192,4 +265,95 @@
   background: linear-gradient(135deg, #D4AF37 0%, #F5D77E 50%, #D4AF37 100%);
   color: #422006;
   font-weight: 600;
+}
+
+/* ── Public view preview ─────────────────────── */
+.preview-container {
+  border: 2px dashed #E2E8F0;
+  border-radius: 12px;
+  background: #FAFBFC;
+  min-height: 300px;
+  overflow: hidden;
+}
+
+/* ── Notification toast ──────────────────────── */
+@keyframes slideInUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.toast-enter {
+  animation: slideInUp 0.3s ease-out;
+}
+
+/* ── Kanban board ── */
+.kanban-column {
+  background: #f9fafb;
+  border-radius: 12px;
+  min-height: 400px;
+}
+
+.kanban-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.kanban-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+}
+
+/* ── Workspace overlay (light mode) ── */
+.workspace-surface {
+  background: #f9fafb;
+  color: #111827;
+}
+
+.workspace-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+/* ── Mini chart animation ── */
+@keyframes drawLine {
+  from {
+    stroke-dashoffset: 300;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.chart-line {
+  stroke-dasharray: 300;
+  animation: drawLine 1.2s ease-out forwards;
+}
+
+/* ── Mobile utilities ── */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* iOS safe area for bottom tab bar */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .mobile-safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 }
